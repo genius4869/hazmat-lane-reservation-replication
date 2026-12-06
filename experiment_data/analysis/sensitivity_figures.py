@@ -108,7 +108,7 @@ def uncertainty_figure(curves, directory):
     inset(axes[1], curves, "gamma_v", (0, 40), [.48, .075, .49, .29], [0, 10, 20, 40])
     legend(fig)
     fig.subplots_adjust(left=.075, right=.985, bottom=.19, top=.82, wspace=.31)
-    save(fig, directory, "figure_4_robust_sensitivity")
+    save(fig, directory, "figure_3_robust_sensitivity")
 
 
 def traffic_budget_figure(curves, directory):
@@ -122,9 +122,5 @@ def traffic_budget_figure(curves, directory):
     axes[1].xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
     inset(axes[1], curves, "budget", (0, 2000), [.43, .56, .53, .36], [0, 500, 1000, 2000])
     legend(fig)
-    fig.text(.5, .012,
-             "Infeasible settings: 12 tasks, B = 0, 250; 18/24 tasks, B = 0, 250, 500.",
-             ha="center", va="bottom", fontsize=8.8,
-             bbox={"facecolor": "#F5F5F5", "edgecolor": "none", "pad": 4})
     fig.subplots_adjust(left=.075, right=.985, bottom=.25, top=.82, wspace=.28)
-    save(fig, directory, "figure_5_traffic_and_budget")
+    save(fig, directory, "figure_4_traffic_and_budget")

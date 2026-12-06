@@ -17,7 +17,7 @@ Open the [paper index](experiment_data/paper_results.csv) to trace a number in t
 | 7 | Fixed-route worst-case risk | [Nine evaluations](experiment_data/results/module7/per_case.json), [three fixed designs](experiment_data/results/module7/baseline_bindings.json) and [risk certificates](experiment_data/results/module7/) |
 | 8 | Road reservation frequencies | [Directed decisions in 46 designs](experiment_data/results/module8/per_case_roads.json) and [counts for all 129 physical roads](experiment_data/results/module8/road_frequency.csv) |
 
-For example, the Table 3 percentage averages the 12 EM cases with a cheaper carrier alternative. The count of 24 affected assignments uses all 300 EM tasks. For the random runtime comparison, both algorithms finished 210 cases. Both ran out of Java heap memory on the other 20 cases. Their elapsed time to failure is recorded separately from time to an optimal solution. Figure 7 counts a physical road once per design when either direction is reserved. The three sensitivity baselines each appear on five curves and count once each in the 96-case inventory.
+For example, the Table 3 percentage averages the 12 EM cases with a cheaper carrier alternative. The count of 24 affected assignments uses all 300 EM tasks. Table 1 and its accompanying paragraph compare CPA and BPA running times for the 210 random instances solved by both algorithms. Both ran out of Java heap memory on the other 20 cases. Their elapsed time to failure is recorded separately from time to an optimal solution. Figure 6 counts a physical road once per design when either direction is reserved. The three sensitivity baselines each appear on five curves and count once each in the 96-case inventory.
 
 ## Check the numbers with Python
 
@@ -39,7 +39,7 @@ python experiment_data/analysis/evaluate_designs.py sequential
 python experiment_data/analysis/evaluate_designs.py risk
 ```
 
-To draw the five empirical figures with the paper's settings, choose an output directory. Figures 1 and 2 illustrate the algorithm and the study network. The empirical series starts with Figure 3.
+The command below writes Figures 3–6 as PNG and PDF files. Figure 3 shows sensitivity to demand and risk uncertainty. Figure 4 shows sensitivity to traffic impacts and construction budgets. Figure 5 compares joint and sequential planning. Figure 6 shows road reservation frequencies. Figures 1 and 2 illustrate the algorithm and the study network.
 
 ```sh
 python experiment_data/analysis/build_figures.py --output work/figures

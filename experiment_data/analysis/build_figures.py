@@ -1,4 +1,4 @@
-"""Rebuild Figures 3-7 from published case records."""
+"""Rebuild Figures 3-6 from published case records."""
 import argparse
 from collections import Counter, defaultdict
 import csv
@@ -11,7 +11,7 @@ import matplotlib
 matplotlib.use("Agg")
 import networkx as nx
 
-from performance_figures import draw_heatmap, draw_joint_planning, draw_runtime
+from performance_figures import draw_heatmap, draw_joint_planning
 from sensitivity_figures import setup_style, traffic_budget_figure, uncertainty_figure
 
 
@@ -26,21 +26,6 @@ def load(path):
 def check(condition, message):
     if not condition:
         raise ValueError(message)
-
-
-def runtime(directory):
-    cases = load("module5/per_case.json")
-    complete = [case for case in cases if case["both_certified"]]
-    check(len({case["case_id"] for case in cases}) == len(cases) == 230, "Random case count")
-    check(Counter(case["group"] for case in cases if not case["both_certified"])
-          == {"R21": 10, "R23": 10}, "Random performance exclusions")
-    groups = defaultdict(list)
-    for case in complete:
-        groups[case["group"]].append(case)
-    check(len(groups) == 21 and all(len(rows) == 10 for rows in groups.values()), "Random group sizes")
-    points = [{"group": group, **{alg + "_mean_seconds": mean(row[alg + "_seconds"] for row in rows)
-                                   for alg in ("CPA", "BPA")}} for group, rows in sorted(groups.items())]
-    draw_runtime(points, directory)
 
 
 def sensitivity(directory):
@@ -110,10 +95,10 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    for render in (runtime, sensitivity, joint_planning, road_frequency):
+    for render in (sensitivity, joint_planning, road_frequency):
         with matplotlib.rc_context():
             render(args.output)
-    print("Rebuilt Figures 3-7 in PNG and PDF format.")
+    print("Rebuilt Figures 3-6 in PNG and PDF format.")
 
 
 if __name__ == "__main__":

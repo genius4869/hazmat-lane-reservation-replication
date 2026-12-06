@@ -1,4 +1,4 @@
-"""Render the runtime, joint-planning and road-selection paper figures."""
+"""Render the joint-planning and road-selection figures."""
 import json
 from pathlib import Path
 
@@ -8,45 +8,6 @@ import networkx as nx
 
 
 HERE = Path(__file__).resolve().parent
-
-
-def draw_runtime(groups, directory):
-    width, height = 3084, 1015
-    dpi = 270
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10,
-                         "axes.labelsize": 10, "xtick.labelsize": 9,
-                         "ytick.labelsize": 10, "legend.fontsize": 10,
-                         "axes.edgecolor": "#444A50", "axes.labelcolor": "#444A50",
-                         "xtick.color": "#444A50", "ytick.color": "#444A50",
-                         "axes.linewidth": 0.9, "figure.facecolor": "white",
-                         "savefig.facecolor": "white", "mathtext.fontset": "dejavusans"})
-    fig, ax = plt.subplots(figsize=(width / dpi, height / dpi), dpi=dpi)
-    x = list(range(len(groups)))
-    cpa = [r["CPA_mean_seconds"] for r in groups]
-    bpa = [r["BPA_mean_seconds"] for r in groups]
-    for values, color, marker, label in ((cpa, "#4C78A8", "o", "CPA runtime"),
-                                         (bpa, "#F58518", "s", "BPA runtime")):
-        ax.plot(x, values, color=color, marker=marker, markersize=5.0,
-                linewidth=2.0, markeredgecolor="white", markeredgewidth=0.65,
-                label=label, zorder=3)
-    ax.set_yscale("log")
-    ax.set_ylabel("Average runtime (s, log scale)", labelpad=9)
-    ax.set_xticks(x)
-    ax.set_xticklabels([f"$R_{{{int(r['group'][1:])}}}$" for r in groups],
-                       rotation=45, ha="right")
-    ax.set_xlim(-0.6, len(groups) - 0.4)
-    ax.set_ylim(min(cpa + bpa) / 1.5, max(cpa + bpa) * 1.6)
-    ax.grid(axis="y", which="major", color="#D8DCE3", linewidth=0.8, alpha=0.9)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.tick_params(axis="x", length=3.5, width=0.9)
-    ax.tick_params(axis="y", which="both", width=0.8)
-    fig.legend(loc="upper center", bbox_to_anchor=(0.5, 0.997), ncol=2,
-               frameon=False, handlelength=2.1, columnspacing=2.0)
-    fig.subplots_adjust(left=0.063, right=0.991, bottom=0.115, top=0.875)
-    fig.savefig(directory / "figure_3_random_runtime.png", dpi=dpi, facecolor="white")
-    fig.savefig(directory / "figure_3_random_runtime.pdf", facecolor="white")
-    plt.close(fig)
 
 
 def draw_joint_planning(rows, directory):
@@ -80,8 +41,8 @@ def draw_joint_planning(rows, directory):
         axes[1].grid(alpha=0.25)
         axes[1].legend(frameon=False,loc='upper center',bbox_to_anchor=(0.5,1.04))
         fig.subplots_adjust(left=0.10,right=0.985,top=0.875,bottom=0.12,hspace=0.10)
-        fig.savefig(directory / 'figure_6_joint_planning.png')
-        fig.savefig(directory / 'figure_6_joint_planning.pdf')
+        fig.savefig(directory / 'figure_5_joint_planning.png')
+        fig.savefig(directory / 'figure_5_joint_planning.pdf')
         plt.close(fig)
 
 
@@ -130,8 +91,8 @@ def draw_heatmap(graph, frequency, directory):
     ax.set_axis_off()
     ax.margins(x=0.02, y=0.04)
     fig.subplots_adjust(left=0.01, right=0.965, top=0.985, bottom=0.02)
-    png = directory / "figure_7_road_frequency.png"
-    pdf = directory / "figure_7_road_frequency.pdf"
+    png = directory / "figure_6_road_frequency.png"
+    pdf = directory / "figure_6_road_frequency.pdf"
     for path in [png, pdf]:
         fig.savefig(path, bbox_inches="tight", pad_inches=0.04, facecolor="white")
     plt.close(fig)
