@@ -6,6 +6,8 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from study_results import paper_statistics
+
 DATA = Path(__file__).resolve().parents[1]
 
 
@@ -37,6 +39,20 @@ def main():
     catalog = {r["case_id"]: r["input_sha256"] for r in inputs}
     require(len(inputs) == len(catalog) == 380, "Published input count")
     verify_files(inputs, DATA / "instances", "input_file", "input_sha256")
+    variants = records("instances/variants_manifest.csv")
+    names = {v["variant_id"] for v in variants}
+    require(len(variants) == len(names) == 87 and
+            Counter(v["family"] for v in variants) == {"alignment": 60, "traffic": 27},
+            "Additional input count")
+    require(all(v["case_id"] in catalog for v in variants), "Unknown base for a variant")
+    verify_files(variants, DATA / "instances", "input_file", "input_sha256")
+    for folder, filename, key, family in [
+        (2, "alignment", "file", "alignment"), (6, "additional_impact", "variant_id", "traffic")
+    ]:
+        observed = records(f"results/module{folder}/{filename}.json")
+        expected = {(v["variant_id"], v["case_id"]) for v in variants if v["family"] == family}
+        require(len(observed) == len(expected) and
+                {(v[key], v["case_id"]) for v in observed} == expected, family + " result coverage")
     results = records("results/checksums.csv")
     actual = {p.relative_to(DATA / "results").as_posix() for p in (DATA / "results").glob("module*/*") if p.is_file()}
     require(actual == {r["file"] for r in results}, "Published result inventory")
@@ -67,13 +83,32 @@ def main():
     outcomes = records("results/module5/memory_outcomes.json")
     require(len(omitted) == 20 and {(r["case_id"], r["algorithm"]) for r in outcomes} ==
             {(case, alg) for case in omitted for alg in ("CPA", "BPA")}, "Random runtime denominator")
+    index = records("paper_results.csv")
+    for item in index:
+        for key in ("input_index", "reference_files"):
+            for path in item[key].split(";"):
+                require((DATA.parent / path).is_file(), "Missing index path " + path)
+    for kind, sequence in (("Table", range(1, 5)), ("Figure", range(3, 10))):
+        require([r["paper_item"] for r in index if r["paper_item"].startswith(kind+" ")]
+                == [f"{kind} {i}" for i in sequence], kind + " index")
+    stats = {}
+    def collect(module, cohort, **values):
+        stats[cohort] = values
+    paper_statistics(collect)
+    risk = stats["reoptimized_all"]
+    require((risk["zero"], risk["at_most_0_2"], risk["above_0_7"]) == (600, 669, 1)
+            and round(risk["max_overestimation_pct"], 2) == 1.08, "Figure 7 statistics")
+    require([stats[f"main_rho_{x:g}"]["deviations"] for x in (-1, -.5, 0, .5, 1)]
+            == [2, 9, 17, 19, 61] and stats["propmid_rho_1"]["deviations"] == 0, "Figure 4 groups")
+    require([stats[f"impact_{n}_K_{k}"]["multiplier"] for n, k in ((12, 200), (18, 20), (24, 5))]
+            == [200, 20, 5], "First tested traffic multipliers")
     if args.tables:
         expected = records("results/release_verification.json")["rebuilt_table_sha256_utf8_lf"]
         for name, digest in expected.items():
             actual = (args.tables / name).read_text(encoding="utf-8").encode("utf-8")
             require(hashlib.sha256(actual).hexdigest() == digest, f"Rebuilt table differs: {name}")
         print("Tables 1-4 and runtime summaries match the release at the paper's display precision.")
-    print(f"Verified {len(catalog)} input hashes and {len(results)} reference result files for Modules 1-8.")
+    print(f"Verified {len(catalog)} base inputs, {len(variants)} variants and {len(results)} reference result files for Modules 1-8.")
 
 
 if __name__ == "__main__":

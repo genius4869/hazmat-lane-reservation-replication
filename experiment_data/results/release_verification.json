@@ -72,20 +72,20 @@
       "tasks_verified": 4
     }
   ],
-  "table_cells_and_structure_checks": 460,
-  "table_display_mismatches": 0,
   "rebuilt_table_sha256_utf8_lf": {
+    "prose_statistics.csv": "df446fa0fad53f63cfffd51c69ca3d8221e8b133594f1264fa1c41083d04f238",
+    "runtime_summary.csv": "63ef791393bdf79726cb3909e580a81cb6461ef44f9d2bac616e7057a27cb53a",
+    "supplement_fixed_route_risk.csv": "a2a2031cf63d9874d6f82005260720fa350922d1e17ae133eec6460c833679d9",
     "table1_random.csv": "d8f8ccef89775d929e85fa70000a19659f863b20356d469d6c2390715a648216",
     "table2_em.csv": "a3c82c285aa18f9c279ac8872855da57a2e841201243fafda66a97e69fca0968",
     "table3_carrier_response.csv": "9ed4521a0c9767b475005f5ae4da9209d21330d02296ea6a55b8860a7c5e46ba",
-    "table4_fixed_route_risk.csv": "a2a2031cf63d9874d6f82005260720fa350922d1e17ae133eec6460c833679d9",
-    "runtime_summary.csv": "63ef791393bdf79726cb3909e580a81cb6461ef44f9d2bac616e7057a27cb53a"
+    "table4_realized_response.csv": "24a08c98210ca21b07258687f309547a9ba6220f3660c7bb0e8dc7a56fa90131"
   },
   "figure_pixel_matches_on_tested_machine": [
-    3,
-    4,
     5,
-    6
+    7,
+    8,
+    9
   ],
   "design_reevaluations": {
     "carrier_designs": 62,
@@ -101,5 +101,35 @@
     "matching_gzip_inputs": 380,
     "matching_metadata_records": 380,
     "matching_uncompressed_inputs": 380
+  },
+  "additional_solver_inputs": 87,
+  "base_release_checks": {
+    "table_cells_and_structure_checks": 460,
+    "table_display_mismatches": 0
+  },
+  "additional_checks": {
+    "original_input_files": 380,
+    "uncompressed_variant_matches": 87,
+    "table4_rows_including_mean": 13,
+    "alignment_cases": 60,
+    "primary_pairs": 31,
+    "sensitivity_configurations": 123,
+    "risk_configurations": 690,
+    "repeated_settings_counted_once": 60,
+    "risk_zero": 600,
+    "risk_at_most_0_2_percent": 669,
+    "risk_reevaluations": [
+      "R12_seed125/iu0.1_v2",
+      "EM_ORIG_s12_m6/base"
+    ],
+    "joint_traffic_reevaluation": "EM_SUB_s12_r1_m6",
+    "independent_risk_solver": "HiGHS 1.16.1",
+    "plots_with_same_environment_template_match": [
+      3,
+      4,
+      6
+    ],
+    "template_matplotlib": "3.11.2",
+    "maximum_canvas_dimension_difference_pixels": 1
   }
 }

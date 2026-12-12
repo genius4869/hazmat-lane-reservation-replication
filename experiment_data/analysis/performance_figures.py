@@ -41,8 +41,8 @@ def draw_joint_planning(rows, directory):
         axes[1].grid(alpha=0.25)
         axes[1].legend(frameon=False,loc='upper center',bbox_to_anchor=(0.5,1.04))
         fig.subplots_adjust(left=0.10,right=0.985,top=0.875,bottom=0.12,hspace=0.10)
-        fig.savefig(directory / 'figure_5_joint_planning.png')
-        fig.savefig(directory / 'figure_5_joint_planning.pdf')
+        fig.savefig(directory / 'figure_8_joint_planning.png')
+        fig.savefig(directory / 'figure_8_joint_planning.pdf')
         plt.close(fig)
 
 
@@ -91,8 +91,8 @@ def draw_heatmap(graph, frequency, directory):
     ax.set_axis_off()
     ax.margins(x=0.02, y=0.04)
     fig.subplots_adjust(left=0.01, right=0.965, top=0.985, bottom=0.02)
-    png = directory / "figure_6_road_frequency.png"
-    pdf = directory / "figure_6_road_frequency.pdf"
+    png = directory / "figure_9_road_frequency.png"
+    pdf = directory / "figure_9_road_frequency.pdf"
     for path in [png, pdf]:
         fig.savefig(path, bbox_inches="tight", pad_inches=0.04, facecolor="white")
     plt.close(fig)

@@ -1,4 +1,4 @@
-"""Render the two paper sensitivity figures from certified case observations."""
+"""Render Figure 5 and provide shared plot export functions."""
 import math
 
 import matplotlib.pyplot as plt
@@ -108,19 +108,4 @@ def uncertainty_figure(curves, directory):
     inset(axes[1], curves, "gamma_v", (0, 40), [.48, .075, .49, .29], [0, 10, 20, 40])
     legend(fig)
     fig.subplots_adjust(left=.075, right=.985, bottom=.19, top=.82, wspace=.31)
-    save(fig, directory, "figure_3_robust_sensitivity")
-
-
-def traffic_budget_figure(curves, directory):
-    fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.65), dpi=260)
-    panel(axes[0], curves, "impact", "D0", "Traffic-impact multiplier", r"$K_I$",
-          r"Traffic impact $D_0$")
-    panel(axes[1], curves, "budget", "verified_UB", "Lane-reservation budget", r"$B$",
-          "Optimal objective value")
-    axes[0].set_xticks([.5, .75, 1, 1.25, 1.5])
-    axes[1].set_xticks([0, 2000, 4000, 6000, 8000, 10000])
-    axes[1].xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
-    inset(axes[1], curves, "budget", (0, 2000), [.43, .56, .53, .36], [0, 500, 1000, 2000])
-    legend(fig)
-    fig.subplots_adjust(left=.075, right=.985, bottom=.25, top=.82, wspace=.28)
-    save(fig, directory, "figure_4_traffic_and_budget")
+    save(fig, directory, "figure_5_robust_sensitivity")

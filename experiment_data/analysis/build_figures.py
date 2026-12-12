@@ -1,4 +1,4 @@
-"""Rebuild Figures 3-6 from published case records."""
+"""Rebuild Figures 3-9 from published case records."""
 import argparse
 from collections import Counter, defaultdict
 import csv
@@ -12,7 +12,12 @@ matplotlib.use("Agg")
 import networkx as nx
 
 from performance_figures import draw_heatmap, draw_joint_planning
-from sensitivity_figures import setup_style, traffic_budget_figure, uncertainty_figure
+from sensitivity_figures import setup_style, uncertainty_figure
+from study_results import affected, risk_cases, traffic_series
+import plot_sl_bl_behavior
+import plot_cost_risk_alignment
+import plot_traffic_budget_sensitivity
+import plot_risk_overestimation
 
 
 DATA = Path(__file__).resolve().parents[1]
@@ -43,7 +48,6 @@ def sensitivity(directory):
         points.sort(key=lambda row: row["value"])
     setup_style()
     uncertainty_figure(curves, directory)
-    traffic_budget_figure(curves, directory)
 
 
 def joint_planning(directory):
@@ -93,12 +97,22 @@ def road_frequency(directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--figures", nargs="+", type=int, choices=range(3, 10),
+                        default=range(3, 10), help="Subset of empirical figure numbers to draw")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    for render in (sensitivity, joint_planning, road_frequency):
+    renderers = (
+        lambda d: plot_sl_bl_behavior.draw(affected(), d),
+        lambda d: plot_cost_risk_alignment.draw(load("module2/alignment.json"), d),
+        sensitivity,
+        lambda d: plot_traffic_budget_sensitivity.draw(traffic_series(), d),
+        lambda d: plot_risk_overestimation.draw(risk_cases(), d),
+        joint_planning, road_frequency,
+    )
+    for number in args.figures:
         with matplotlib.rc_context():
-            render(args.output)
-    print("Rebuilt Figures 3-6 in PNG and PDF format.")
+            renderers[number - 3](args.output)
+        print(f"Rebuilt Figure {number} in PNG and PDF format.")
 
 
 if __name__ == "__main__":

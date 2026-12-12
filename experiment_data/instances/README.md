@@ -1,6 +1,6 @@
 # Published instances
 
-`inputs/` contains all 380 files read by the optimization algorithms. The manifest lists case identifiers, seeds, sampled task records, graph sizes, budgets, relative paths and compressed SHA-256 digests. The two smaller lists identify reused cases for the policy comparisons and fixed-route risk evaluation.
+`inputs/` contains the original 380 solver inputs. The manifest lists case identifiers, seeds, sampled task records, graph sizes, budgets, relative paths and compressed SHA-256 digests. The two smaller lists identify reused cases for the policy comparisons and fixed-route risk evaluation.
 
 | Family | Instances | Construction |
 | --- | ---: | --- |
@@ -8,6 +8,18 @@
 | em_expanded | 8 | Sizes 30, 36, 42, 48, 60, 80, 100 and 120, with 20 candidate facilities. Extra tasks are sampled with replacement. |
 | random | 230 | 23 configurations, each with seeds 123 through 132. |
 | sensitivity | 96 | 32 distinct configurations for each of the saved 12-, 18- and 24-task bases. |
+
+## Additional inputs
+
+[`variants_manifest.csv`](variants_manifest.csv) links each file in `variants/` to its base case, parameter values and SHA-256 digests. There are 87 additional files. Use the same exporter and solver commands for either directory.
+
+* **Alignment** uses 10 EM base cases, five target correlations and one within-task constant-ratio control. The `main` cases retain the arc-specific deviation ratios. The `propmid` control uses their task-specific mean at a correlation of one. The manifest records the random seed for every variant.
+* **Traffic impact** uses nine extra multipliers for each of three EM cases. Only the traffic-impact coefficients change. The baseline multiplier of one already appears in the original 96 sensitivity configurations.
+* **Risk overestimation** uses 18 existing inputs. For `EM_ORIG` identifiers, append `__base` to find the file. The analysis applies each row's demand budget, arc budget and risk-deviation multiplier before optimizing. The same physical network is shared across settings.
+
+Run `python experiment_data/generation/rebuild_variants.py --output work/variants` from the repository root with NumPy installed. The generator compares uncompressed bytes to avoid gzip header differences. If floating-point arithmetic differs, it checks the coefficients against the archived input with absolute tolerance 1e-11 and relative tolerance 1e-13.
+
+## Readable examples
 
 `readable_examples/` contains complete CSV tables for one EM instance and one random instance. To export any other instance at the repository root, run
 

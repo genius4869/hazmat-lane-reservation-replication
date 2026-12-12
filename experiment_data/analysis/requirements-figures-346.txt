@@ -1,0 +1,4 @@
+# Separate Python 3.12 environment for Figures 3, 4 and 6
+matplotlib==3.11.2
+numpy==2.5.5
+networkx==3.5

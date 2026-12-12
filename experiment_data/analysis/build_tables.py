@@ -8,6 +8,8 @@ from fractions import Fraction
 from pathlib import Path
 from statistics import mean
 
+from study_results import affected, paper_statistics
+
 DATA = Path(__file__).resolve().parents[1]
 
 
@@ -238,6 +240,16 @@ class Tables:
                 tied_designs=sum(max(r["optimal_path_counts"]) > 1 for r in rows),
             )
 
+    def realized_response(self):
+        rows = affected()
+        metrics = ("objective_increase_pct", "realized_vs_sl_pct", "realized_vs_bl_pct",
+                   "realized_sl_risk_change_pct")
+        output = [dict(instance=r["instance"], deviating_tasks=r["deviating_tasks"],
+                       **{k: f"{r[k]:.3f}" for k in metrics}) for r in rows]
+        output.append(dict(instance="Mean", deviating_tasks=f"{average(rows, 'deviating_tasks'):.2f}",
+                           **{k: f"{average(rows, k):.3f}" for k in metrics}))
+        write_csv(self.destination / "table4_realized_response.csv", output)
+
     def risk_and_planning(self):
         rows = records("module7/per_case.json")
         original = records("module7/original_risk_certificates.json")
@@ -270,10 +282,10 @@ class Tables:
                     theoretical_factor=f"{factors[r['case_id']]['factor_upper']:.4f}",
                 )
             )
-        write_csv(self.destination / "table4_fixed_route_risk.csv", output)
+        write_csv(self.destination / "supplement_fixed_route_risk.csv", output)
         self.statistic(
             7,
-            "fixed_designs",
+            "supplement_fixed_designs",
             designs=len(factors),
             evaluations=len(rows),
             agreements_at_baseline=agreements[True],
@@ -307,13 +319,14 @@ class Tables:
     def sensitivity_and_roads(self):
         cases = {r["case_id"]: r for r in records("module6/per_case.json")}
         curves = records("module6/curves.json")
+        extra = records("module6/additional_impact.json")
         self.statistic(
             6,
             "all_sensitivity",
-            configurations=len(cases),
-            optimal=sum(r["verified_optimal"] for r in cases.values()),
+            configurations=len(cases) + len(extra),
+            optimal=sum(r["verified_optimal"] for r in cases.values()) + len(extra),
             infeasible=sum(bool(r["certified_infeasible"]) for r in cases.values()),
-            curve_points=len(curves),
+            curve_points=len(curves) + len(extra),
         )
         for tasks, rows in grouped(curves, "tasks").items():
             by = grouped(rows, "parameter")
@@ -355,7 +368,8 @@ class Tables:
                 first_feasible_budget=budgets[0]["value"],
                 plateau_budget=budgets[flat]["value"],
                 baseline_traffic=by["impact"][0]["D0"],
-                distinct_impact_plans=len({r["decision_signature"] for r in by["impact"]}),
+                distinct_impact_plans=len({(tuple(sorted(r["open_facilities"])), tuple(map(tuple, r["routes"])))
+                                           for r in by["impact"] + [v for v in extra if v["tasks"] == tasks]}),
                 distinct_Q_plans=len({r["decision_signature"] for r in by["q"]}),
                 risk_bearing_arcs_at_plateau=plateau[0]["effective_deviation_arc_count"],
             )
@@ -407,7 +421,9 @@ class Tables:
         self.random_performance()
         self.em_performance()
         self.carrier_response()
+        self.realized_response()
         self.risk_and_planning()
+        paper_statistics(self.statistic)
         self.sensitivity_and_roads()
         write_csv(self.destination / "runtime_summary.csv", self.runtime)
         write_csv(self.destination / "prose_statistics.csv", self.stats)
